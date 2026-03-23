@@ -1,1 +1,0 @@
-/ws/src/openarmx_can/include/openarm/can/socket/arm_component.hpp

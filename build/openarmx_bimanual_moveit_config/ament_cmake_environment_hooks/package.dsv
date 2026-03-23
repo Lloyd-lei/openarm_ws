@@ -1,4 +1,0 @@
-source;share/openarmx_bimanual_moveit_config/local_setup.bash
-source;share/openarmx_bimanual_moveit_config/local_setup.dsv
-source;share/openarmx_bimanual_moveit_config/local_setup.sh
-source;share/openarmx_bimanual_moveit_config/local_setup.zsh

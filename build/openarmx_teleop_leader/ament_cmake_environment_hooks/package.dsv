@@ -1,4 +1,0 @@
-source;share/openarmx_teleop_leader/local_setup.bash
-source;share/openarmx_teleop_leader/local_setup.dsv
-source;share/openarmx_teleop_leader/local_setup.sh
-source;share/openarmx_teleop_leader/local_setup.zsh

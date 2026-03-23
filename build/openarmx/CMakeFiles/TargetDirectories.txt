@@ -1,9 +1,0 @@
-/ws/build/openarmx/CMakeFiles/uninstall.dir
-/ws/build/openarmx/CMakeFiles/openarmx_uninstall.dir
-/ws/build/openarmx/CMakeFiles/test.dir
-/ws/build/openarmx/CMakeFiles/edit_cache.dir
-/ws/build/openarmx/CMakeFiles/rebuild_cache.dir
-/ws/build/openarmx/CMakeFiles/list_install_components.dir
-/ws/build/openarmx/CMakeFiles/install.dir
-/ws/build/openarmx/CMakeFiles/install/local.dir
-/ws/build/openarmx/CMakeFiles/install/strip.dir

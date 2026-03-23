@@ -1,4 +1,0 @@
-Invoking command in '/ws/build/openarmx_kp_kd_panel': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/ws/install/openarmx_teach:/opt/ros/humble /usr/bin/cmake --build /ws/build/openarmx_kp_kd_panel -- -j20 -l20
-Invoked command in '/ws/build/openarmx_kp_kd_panel' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/ws/install/openarmx_teach:/opt/ros/humble /usr/bin/cmake --build /ws/build/openarmx_kp_kd_panel -- -j20 -l20
-Invoking command in '/ws/build/openarmx_kp_kd_panel': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/ws/install/openarmx_teach:/opt/ros/humble /usr/bin/cmake --install /ws/build/openarmx_kp_kd_panel
-Invoked command in '/ws/build/openarmx_kp_kd_panel' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/ws/install/openarmx_teach:/opt/ros/humble /usr/bin/cmake --install /ws/build/openarmx_kp_kd_panel

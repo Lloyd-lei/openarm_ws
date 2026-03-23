@@ -1,1 +1,0 @@
-/ws/src/openarmx_can/include/openarm/robstride_motor/rs_motor_control.hpp
