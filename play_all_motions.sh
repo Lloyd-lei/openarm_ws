@@ -1,14 +1,16 @@
 #!/bin/bash
-# 依次在 RViz 中播放所有 9 个 OpenArmX 动作
-# 用法: bash openarmx_ws/play_all_motions.sh [每个动作播放秒数, 默认8]
+# 依次在 RViz 中播放所有 OpenArmX 动作
+# 用法: bash play_all_motions.sh [每个动作播放秒数, 默认8]
+#
+# 此工作区独立于 Gen2Humanoid，所有依赖均已内置。
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLAY_SEC=${1:-8}
-DATA_DIR="/home/arenalabs/Desktop/Gen2Humanoid/smpl_data_2_eric"
-WS_DIR="/home/arenalabs/Desktop/Gen2Humanoid/openarmx_ws"
+MOTIONS_DIR="$SCRIPT_DIR/motions"
 
 export PATH="/usr/bin:/usr/local/bin:$(echo $PATH | tr ':' '\n' | grep -v miniconda | grep -v conda | tr '\n' ':')"
 source /opt/ros/humble/setup.bash
-source "$WS_DIR/install/local_setup.bash" 2>/dev/null
+source "$SCRIPT_DIR/install/local_setup.bash" 2>/dev/null
 
 MOTIONS=(
     clapping_hands
@@ -25,16 +27,17 @@ MOTIONS=(
 echo "================================================"
 echo "  OpenArmX 动作回放 (共 ${#MOTIONS[@]} 个)"
 echo "  每个动作播放 ${PLAY_SEC} 秒"
+echo "  动作目录: $MOTIONS_DIR"
 echo "================================================"
 echo ""
 
 for i in "${!MOTIONS[@]}"; do
     NAME="${MOTIONS[$i]}"
     IDX=$((i + 1))
-    PKL="$DATA_DIR/$NAME/openarmx_motion.pkl"
+    PKL="$MOTIONS_DIR/${NAME}.pkl"
 
     if [ ! -f "$PKL" ]; then
-        echo "[$IDX/${#MOTIONS[@]}] 跳过 $NAME (文件不存在)"
+        echo "[$IDX/${#MOTIONS[@]}] 跳过 $NAME (文件不存在: $PKL)"
         continue
     fi
 
@@ -50,7 +53,6 @@ for i in "${!MOTIONS[@]}"; do
 
     sleep "$PLAY_SEC"
 
-    # 清理本轮进程
     kill $LAUNCH_PID 2>/dev/null
     wait $LAUNCH_PID 2>/dev/null
     pkill -f rviz2 2>/dev/null

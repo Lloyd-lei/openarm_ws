@@ -15,16 +15,24 @@ IK 求解基于 `openarm_ik` 包（MuJoCo Jacobian IK + 三层安全保护）。
 
 ```
 openarmx_shadow/
-  config.py              # 所有可调参数
-  ik_bridge.py           # MuJoCo 18关节 <-> ROS2 2x8关节 映射
-  tracker.py             # 状态机 (clutch / 超时 / 增益渐入 / 归位)
-  teleop_node.py         # 实时遥操作节点
-  motion_player_node.py  # 离线动作回放节点
-launch/
-  teleop.launch.py       # 实时遥操作 launch
-  playback.launch.py     # 离线回放 launch (纯 RViz，无硬件)
-  playback_sim.launch.py # 离线回放 launch (fake hardware + ros2_control)
+  openarmx_shadow/
+    config.py              # 所有可调参数
+    ik_bridge.py           # MuJoCo 18关节 <-> ROS2 2x8关节 映射
+    tracker.py             # 状态机 (clutch / 超时 / 增益渐入 / 归位)
+    teleop_node.py         # 实时遥操作节点
+    motion_player_node.py  # 离线动作回放节点
+  openarm_ik/              # IK 求解器 (已内置，无需外部依赖)
+    assets/                # MuJoCo XML + 网格文件
+    config.py              # IK 参数
+    retargeter.py          # 重定向核心
+    solver.py              # Jacobian IK
+  launch/
+    teleop.launch.py       # 实时遥操作 launch
+    playback.launch.py     # 离线回放 launch (纯 RViz，无硬件)
+    playback_sim.launch.py # 离线回放 launch (fake hardware + ros2_control)
 ```
+
+**注意**: `openarm_ik` 已内置于本包，真机部署无需 Gen2Humanoid 仓库。
 
 ---
 
@@ -33,11 +41,14 @@ launch/
 ### 环境准备
 
 ```bash
-cd ~/Desktop/Gen2Humanoid/openarmx_ws
+cd /path/to/openarmx_ws
+
+# 安装 Python 依赖 (首次)
+pip3 install -r requirements.txt
 
 # 编译 (首次或代码改动后)
 source /opt/ros/humble/setup.bash
-colcon build --packages-select openarmx_shadow openarmx_description --symlink-install
+colcon build --symlink-install
 
 # 加载环境
 source install/local_setup.bash
@@ -55,8 +66,9 @@ source install/local_setup.bash
 ### 播放单个动作
 
 ```bash
+# 动作文件在 openarmx_ws/motions/ 目录下
 ros2 launch openarmx_shadow playback.launch.py \
-  motion_file:=/home/arenalabs/Desktop/Gen2Humanoid/smpl_data_2_eric/clapping_hands/openarmx_motion.pkl \
+  motion_file:=$(pwd)/motions/clapping_hands.pkl \
   loop:=true \
   speed:=1.0
 ```
@@ -78,18 +90,19 @@ bash play_all_motions.sh 15    # 每个 15 秒
 
 ### 可用的动作文件
 
-```
-smpl_data_2_eric/
-  clapping_hands/openarmx_motion.pkl      # 鼓掌
-  fold_arms/openarmx_motion.pkl           # 抱臂
-  handshake/openarmx_motion.pkl           # 握手
-  meta_quest_recording/openarmx_motion.pkl # Quest 实录
-  pointing_forward/openarmx_motion.pkl    # 向前指
-  put_object_down/openarmx_motion.pkl     # 放下物体
-  raise_both_hands/openarmx_motion.pkl    # 举双手
-  reach_and_grab/openarmx_motion.pkl      # 伸手抓取
-  thumbs_up/openarmx_motion.pkl           # 竖大拇指
-```
+动作文件位于 `openarmx_ws/motions/` 目录：
+
+| 文件名 | 动作 |
+|--------|------|
+| `clapping_hands.pkl` | 鼓掌 |
+| `fold_arms.pkl` | 抱臂 |
+| `handshake.pkl` | 握手 |
+| `meta_quest_recording.pkl` | Quest 实录 |
+| `pointing_forward.pkl` | 向前指 |
+| `put_object_down.pkl` | 放下物体 |
+| `raise_both_hands.pkl` | 举双手 |
+| `reach_and_grab.pkl` | 伸手抓取 |
+| `thumbs_up.pkl` | 竖大拇指 |
 
 ---
 
@@ -246,7 +259,7 @@ IK 核心参数在 `openarm_ik/config.py`，一般不需要改动。
 
 | 问题 | 原因 | 解决 |
 |------|------|------|
-| `No module named 'openarm_ik'` | teleop_node 找不到 IK 包 | 确保 `openarm_ik/` 在 `Gen2Humanoid/` 目录下 |
+| `No module named 'openarm_ik'` | IK 包未正确安装 | 重新 `colcon build --symlink-install` |
 | `No module named 'mujoco'` | mujoco 未安装到系统 Python | `pip install mujoco`（用系统 Python，非 conda） |
 | RViz 模型白色/缺失 | openarmx_description 未编译 | `colcon build --packages-select openarmx_description` |
 | 动作不动 | clutch 未发送 | 先 pub `/quest3/clutch` `true` |

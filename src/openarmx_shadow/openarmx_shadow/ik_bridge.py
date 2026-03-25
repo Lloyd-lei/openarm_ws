@@ -88,15 +88,30 @@ def build_joint_state_arrays(dof_pos: np.ndarray) -> tuple[list[str], list[float
 # ── Lazy-loaded IK (requires mujoco + openarm_ik) ────────────────────
 
 def _ensure_openarm_ik():
-    """Add project root to sys.path so openarm_ik can be imported."""
-    p = Path(__file__).resolve().parent
-    for _ in range(10):
-        if (p / "openarm_ik" / "__init__.py").exists():
+    """Ensure openarm_ik is importable (colcon install, bundled sibling, or Gen2Humanoid)."""
+    try:
+        import openarm_ik  # noqa: F401
+        return
+    except ImportError:
+        pass
+    here = Path(__file__).resolve().parent
+    bundled_parent = here.parent
+    if (bundled_parent / "openarm_ik" / "__init__.py").is_file():
+        root = str(bundled_parent)
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        return
+    p = here
+    for _ in range(12):
+        if (p / "openarm_ik" / "__init__.py").is_file():
             if str(p) not in sys.path:
                 sys.path.insert(0, str(p))
             return
         p = p.parent
-    raise RuntimeError("Cannot find openarm_ik package. Expected in Gen2Humanoid/openarm_ik/")
+    raise RuntimeError(
+        "Cannot import openarm_ik. Rebuild openarmx_shadow (bundled openarm_ik/) "
+        "or add Gen2Humanoid root to PYTHONPATH."
+    )
 
 
 class IKBridge:

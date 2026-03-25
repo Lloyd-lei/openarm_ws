@@ -39,7 +39,7 @@ def _parse_smplx_keypoints(json_str: str) -> dict | None:
     """
     Parse a JSON SMPL-X body message into keypoint dict.
 
-    Expected JSON format (same as meta_quest_recording data):
+    Expected JSON format:
     {
         "left_shoulder": [x, y, z],
         "right_shoulder": [x, y, z],
@@ -49,7 +49,9 @@ def _parse_smplx_keypoints(json_str: str) -> dict | None:
         "right_elbow": [x, y, z],   // optional
     }
 
-    Positions are in SMPL Y-up coordinate frame.
+    Input coordinates are in Quest/OpenGL frame (X=right, Y=up, Z=backward).
+    Output coordinates are in SMPL Y-up frame (X=right, Y=up, Z=forward).
+    Conversion: negate Z axis.
     """
     try:
         data = json.loads(json_str)
@@ -63,7 +65,9 @@ def _parse_smplx_keypoints(json_str: str) -> dict | None:
     keypoints = {}
     for name in required + ["left_elbow", "right_elbow"]:
         if name in data:
-            keypoints[name] = np.array(data[name], dtype=np.float64)
+            pos = np.array(data[name], dtype=np.float64)
+            pos[2] = -pos[2]  # Quest Z-backward -> SMPL Z-forward
+            keypoints[name] = pos
 
     return keypoints
 

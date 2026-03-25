@@ -37,10 +37,10 @@ RETURN_TO_HOME_SPEED = 0.02  # rad/frame, per joint
 RETURN_TO_HOME_THRESHOLD = 0.01  # rad, considered "at home"
 
 # ── Home pose (joint angles when idle / clutch OFF) ───────────────────
-# 7 arm joints per side. Arms forward at ~90deg.
+# 7 arm joints per side. Arms hanging down naturally.
 
-HOME_POSE_LEFT = [-1.5708, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-HOME_POSE_RIGHT = [1.5708, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+HOME_POSE_LEFT = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+HOME_POSE_RIGHT = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 # ── Gripper ───────────────────────────────────────────────────────────
 
