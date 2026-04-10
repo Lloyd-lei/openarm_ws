@@ -216,3 +216,84 @@ SEED_CONFIGS = [
 
 LEFT_SHOULDER_BODY = "openarm_left_link1"
 RIGHT_SHOULDER_BODY = "openarm_right_link1"
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# FK (direct joint mapping) configuration
+# ═══════════════════════════════════════════════════════════════════════
+
+SMPL_LEFT_SHOULDER = slice(45, 48)
+SMPL_RIGHT_SHOULDER = slice(48, 51)
+SMPL_LEFT_ELBOW = slice(51, 54)
+SMPL_RIGHT_ELBOW = slice(54, 57)
+SMPL_LEFT_WRIST = slice(57, 60)
+SMPL_RIGHT_WRIST = slice(60, 63)
+
+# SMPL rest pose (natural standing, arms down)
+# In SMPL, pose_body=0 is T-pose (arms horizontal).
+# To get arms-down, shoulder joints need rotation.
+# Using clapping_hands frame 0 as reference (typical standing pose).
+# This offset is subtracted before FK mapping so that:
+#   SMPL rest pose -> Robot zero pose (both = arms down)
+SMPL_REST_POSE = {
+    "left_shoulder": np.array([0.208, -0.053, -0.905]),
+    "right_shoulder": np.array([0.323, 0.149, 0.893]),
+    "left_elbow": np.array([0.141, -0.296, 0.003]),
+    "right_elbow": np.array([0.062, 0.219, 0.020]),
+    "left_wrist": np.array([0.0, 0.0, 0.0]),
+    "right_wrist": np.array([0.0, 0.0, 0.0]),
+}
+
+FK_MAPPING_OPENARMX = {
+    "left_shoulder": {
+        "smpl_slice": SMPL_LEFT_SHOULDER,
+        "qpos_slice": slice(0, 3),
+        "R": np.array([
+            [+0.7196, +1.1720, -0.2747],
+            [-0.0373, +0.0772, -0.1132],
+            [-0.3886, -1.0271, +0.1787],
+        ]),
+    },
+    "left_elbow": {
+        "smpl_slice": SMPL_LEFT_ELBOW,
+        "qpos_slice": slice(3, 5),
+        "R": np.array([
+            [+0.0696, -0.7048, +0.8311],
+            [-0.0002, +0.0002, +0.0001],
+        ]),
+    },
+    "left_wrist": {
+        "smpl_slice": SMPL_LEFT_WRIST,
+        "qpos_slice": slice(5, 7),
+        "R": np.zeros((2, 3)),
+    },
+    "right_shoulder": {
+        "smpl_slice": SMPL_RIGHT_SHOULDER,
+        "qpos_slice": slice(9, 12),
+        "R": np.array([
+            [-0.3381, +0.9790, -0.1723],
+            [+0.0895, -0.0608, -0.0512],
+            [+0.0559, -0.8662, +0.5572],
+        ]),
+    },
+    "right_elbow": {
+        "smpl_slice": SMPL_RIGHT_ELBOW,
+        "qpos_slice": slice(12, 14),
+        "R": np.array([
+            [-0.4873, +0.6195, -0.7537],
+            [-0.0026, +0.0001, +0.0001],
+        ]),
+    },
+    "right_wrist": {
+        "smpl_slice": SMPL_RIGHT_WRIST,
+        "qpos_slice": slice(14, 16),
+        "R": np.zeros((2, 3)),
+    },
+}
+
+
+def get_fk_mapping(robot: str = None) -> dict:
+    robot = robot or DEFAULT_ROBOT
+    if robot == "openarmx":
+        return FK_MAPPING_OPENARMX
+    raise ValueError(f"FK mapping not configured for robot '{robot}'.")
